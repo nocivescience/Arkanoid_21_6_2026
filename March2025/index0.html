@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+
+</style>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="contenedor"></div>
+    <script>
+        let leftPressed = false,
+            rightPressed = false,
+            shooting = false,
+            shotsLeft = 0;
+        const contenedor = document.querySelector('.contenedor');
+        var w = 400, h = 600, ballSize = 12, brickW = 30, brickH = 20, batW = 100, batH = 20;
+        const colorsBricks = [
+            'red', 'green', 'blue', 'yellow', 'purple', 'orange', 'cyan', 'magenta', 'lime', 'pink'
+        ];
+        let keyData = [];
+        let projectiles = [];
+        const canvas = document.querySelector('#canvas');
+        const ctx = canvas.getContext('2d');
+        function laser(x, y) {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(x, y, 30, 10)
+        };
+        function laserMove(mob) {
+            mob.y += 12;
+            if (mob.y>canvas.height){
+                projectiles.splice(mob,1)
+            }
+        };
+        document.addEventListener('keydown', function (e) {
+            switch (e.key) {
+                case 'a':
+                    leftPressed = true;
+                    key = e.key;
+                    keyData.push(key);
+                    localStorage.setItem('keyData', JSON.stringify(keyData));
+                    break;
+
+                case 'd':
+                    rightPressed = true;
+                    key = e.key;
+                    keyData.push(key);
+                    localStorage.setItem('keyData', JSON.stringify(keyData));
+                    break;
+
+                case 'p':
+                    if (!shooting) {
+                        shooting = true;
+                        shotsLeft = 10;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        })
+        document.addEventListener('keyup', (e) => {
+            switch (e.key) {
+                case 'a':
+                    leftPressed = false;
+                    break;
+                case 'd':
+                    rightPressed = false;
+            }
+        });
+        setInterval(function () {
+            projectiles.push({ x: 100, y: 40 })
+            for (let i = 0; i < projectiles.length; i++) {
+                laserMove(projectiles[i])
+                laser(projectiles[i].x, projectiles[i].y)
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>

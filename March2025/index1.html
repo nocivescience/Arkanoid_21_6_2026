@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    canvas {
+        border-radius: 8px;
+        box-shadow: 1px 1px 10px black;
+        background-color: black;
+    }
+</style>
+
+<body>
+    <canvas></canvas>
+    <script>
+        const canvas = document.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 600;
+        let rightPressed = false, leftPressed = false, shooting = false, xPaddle = canvas.width / 2, yPaddle = canvas.height - 50;
+        const lasersData = [];
+        const paddleShape = {
+            width: 100,
+            height: 30,
+        };
+        const laserShape = {
+            x: xPaddle + paddleShape.width / 2,
+            y: yPaddle - 10,
+        };
+        function paddle() {
+            ctx.fillStyle = 'orange';
+            ctx.fillRect(xPaddle, yPaddle, paddleShape.width, paddleShape.height);
+        };
+        function lasers() {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'green';
+            for (let i=0;i < lasersData.length;i++){
+                lasersData[i].y-=10;
+                ctx.beginPath();
+                ctx.moveTo(lasersData[i].x, lasersData[i].y);
+                ctx.lineTo(lasersData[i].x, lasersData[i].y - 20);
+                ctx.stroke();
+            };
+            for (let i=lasersData-length-1;i>=0;i--){
+                lasersData.splice(i,1);
+            }
+        };
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (rightPressed) {
+                xPaddle += 10;
+                if (xPaddle + paddleShape.width > canvas.width) xPaddle = 0;
+            }
+            if (leftPressed) {
+                xPaddle -= 10;
+                if (xPaddle < 0) {
+                    xPaddle = canvas.width - paddleShape.width;
+                };
+            }
+            paddle();
+            lasers();
+            window.requestAnimationFrame(animate);
+        }
+        animate();
+        document.addEventListener('keydown', (e) => {
+            switch (e.key.toLowerCase()) {
+                case 'd':
+                    rightPressed = true;
+                    break;
+                case 'a':
+                    leftPressed = true;
+                    break;
+                case 'p':
+                    lasersData.push({
+                        x: xPaddle+ paddleShape.width/2,
+                        y: yPaddle-10,
+                    })
+                    break;
+                default:
+                    break;
+            }
+        })
+        document.addEventListener('keyup', (e) => {
+            switch (e.key) {
+                case 'd':
+                    rightPressed = false;
+                    break;
+                case 'a':
+                    leftPressed = false;
+                    break;
+                case 'p':
+                    shooting = false;
+                    break;
+                default:
+                    break;
+            }
+        })
+    </script>
+</body>
+
+</html>
